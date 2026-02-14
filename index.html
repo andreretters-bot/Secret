@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>💘 Valentine run‑away button 💘</title>
+  <style>
+    /* reset & base */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none; /* avoid accidental selections on mobile */
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(145deg, #ffd0dd 0%, #ffb3c6 40%, #ff7e9f 100%);
+      font-family: 'Segoe UI', 'Candara', 'Comic Sans MS', cursive, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      margin: 0;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* main card – valentine style */
+    .valentine-card {
+      max-width: 600px;
+      width: 100%;
+      background: rgba(255, 240, 245, 0.7);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-radius: 60px 60px 40px 40px;
+      box-shadow: 0 20px 40px rgba(180, 20, 60, 0.3), 0 0 0 4px #ffd9e2 inset, 0 0 0 8px #ffb6c1 inset;
+      padding: 28px 16px 36px;
+      text-align: center;
+      border: 2px solid white;
+      position: relative;
+      z-index: 20;
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      margin: 0 0 8px;
+      color: #a13d5f;
+      text-shadow: 3px 3px 0 #ffc2d1, 0 0 10px white;
+      letter-spacing: 2px;
+      word-break: break-word;
+    }
+
+    .question {
+      font-size: 1.9rem;
+      margin: 10px 0 20px;
+      background: #ffe5ec;
+      display: inline-block;
+      padding: 12px 30px;
+      border-radius: 60px;
+      color: #b94b6f;
+      font-weight: bold;
+      box-shadow: 0 8px 0 #d46b8f, 0 10px 15px rgba(0,0,0,0.1);
+      border: 2px solid white;
+    }
+
+    /* container where the magic happens */
+    .buttons-container {
+      position: relative;
+      width: 100%;
+      height: 280px;   /* enough space for buttons to wander */
+      margin: 25px 0 15px;
+      background: rgba(255, 220, 230, 0.4);
+      border-radius: 120px 120px 60px 60px;
+      box-shadow: inset 0 0 30px #ffbcc9, 0 10px 20px rgba(150, 20, 20, 0.2);
+      border: 2px dashed #ff99aa;
+      overflow: visible;   /* allow button to go anywhere */
+    }
+
+    /* base button style – big & juicy */
+    .btn {
+      position: absolute;
+      padding: 16px 30px;
+      font-size: 2.2rem;
+      font-weight: bold;
+      border: none;
+      border-radius: 60px;
+      background: #ffe9f0;
+      box-shadow: 0 8px 0 #b34467, 0 12px 20px #d46b8f;
+      color: #992d4f;
+      cursor: pointer;
+      transition: all 0.05s ease;
+      letter-spacing: 2px;
+      min-width: 140px;
+      text-align: center;
+      transform: translate(-50%, -50%);  /* center on left/top */
+      z-index: 30;
+      border: 3px solid white;
+      outline: 3px solid #ffa5b9;
+      touch-action: manipulation; /* avoid zoom on double-tap */
+      will-change: left, top;
+    }
+
+    .btn:active {
+      transform: translate(-50%, -50%) scale(0.96);
+      box-shadow: 0 3px 0 #b34467, 0 8px 15px #d46b8f;
+    }
+
+    /* yes stays at a fixed spot (relative to container) */
+    #yesBtn {
+      left: 20%;
+      top: 60%;
+      background: #ffc1cc;
+      box-shadow: 0 8px 0 #a5335a, 0 12px 20px #b94b6f;
+    }
+
+    /* no will be positioned by javascript (px) */
+    #noBtn {
+      background: #fce4e8;
+      color: #a5385a;
+      z-index: 40;  /* stay above yes if overlap */
+    }
+
+    .hint {
+      font-size: 1.4rem;
+      color: #631f34;
+      background: #ffeef2;
+      padding: 12px 20px;
+      border-radius: 50px;
+      display: inline-block;
+      margin-top: 10px;
+      border: 2px solid white;
+      box-shadow: 0 4px 0 #d46b8f;
+      font-weight: 600;
+    }
+
+    /* floating balloons & hearts – lots of colour */
+    .floating-items {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;  /* buttons can be clicked through */
+      z-index: 5;
+      overflow: hidden;
+    }
+
+    .floaty {
+      position: absolute;
+      font-size: 2.8rem;
+      filter: drop-shadow(0 8px 6px rgba(200, 50, 100, 0.4));
+      animation: floatAround 12s infinite alternate ease-in-out;
+      opacity: 0.8;
+      user-select: none;
+    }
+
+    /* different delays & sizes for variation */
+    .floaty:nth-child(1) { top: 10%; left: 5%; animation-duration: 14s; font-size: 3.5rem; }
+    .floaty:nth-child(2) { top: 70%; left: 85%; animation-duration: 16s; font-size: 3rem; }
+    .floaty:nth-child(3) { top: 20%; left: 80%; animation-duration: 11s; font-size: 4rem; }
+    .floaty:nth-child(4) { top: 50%; left: 10%; animation-duration: 18s; font-size: 3.2rem; }
+    .floaty:nth-child(5) { top: 85%; left: 30%; animation-duration: 13s; font-size: 3.8rem; }
+    .floaty:nth-child(6) { top: 30%; left: 45%; animation-duration: 15s; font-size: 4.5rem; }
+    .floaty:nth-child(7) { top: 45%; left: 70%; animation-duration: 12s; font-size: 3rem; }
+    .floaty:nth-child(8) { top: 15%; left: 25%; animation-duration: 17s; font-size: 4rem; }
+    .floaty:nth-child(9) { top: 75%; left: 55%; animation-duration: 14s; font-size: 3.3rem; }
+    .floaty:nth-child(10) { top: 60%; left: 20%; animation-duration: 19s; font-size: 4.2rem; }
+
+    @keyframes floatAround {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      25% { transform: translate(25px, -35px) rotate(8deg); }
+      50% { transform: translate(-20px, 25px) rotate(-5deg); }
+      75% { transform: translate(35px, 15px) rotate(10deg); }
+      100% { transform: translate(-25px, -30px) rotate(-3deg); }
+    }
+
+    /* mobile fine-tuning */
+    @media (max-width: 500px) {
+      h1 { font-size: 1.8rem; }
+      .question { font-size: 1.5rem; padding: 10px 20px; }
+      .btn { font-size: 1.8rem; min-width: 120px; padding: 14px 20px; }
+      .buttons-container { height: 240px; }
+      .floaty { font-size: 2.5rem; }
+    }
+
+    /* little heart decoration */
+    .mini-hearts {
+      font-size: 2rem;
+      margin-top: 10px;
+      letter-spacing: 8px;
+      color: #dc143c;
+      filter: drop-shadow(0 4px 2px #ffb6c1);
+    }
+  </style>
+</head>
+<body>
+  <div class="valentine-card">
+    <h1>💕 Be my Valentine? 💕</h1>
+    <div class="question">💖 You + Me 💖</div>
+
+    <!-- button playground -->
+    <div id="buttonsContainer" class="buttons-container">
+      <button id="yesBtn" class="btn yes-btn">YES</button>
+      <button id="noBtn" class="btn no-btn">NO</button>
+    </div>
+
+    <div class="hint">✨ the NO button is shy … try to tap it! ✨</div>
+    <div class="mini-hearts">❤️ 🧡 💛 💚 💙 💜</div>
+  </div>
+
+  <!-- floating balloons & hearts container (colourful) -->
+  <div class="floating-items" id="floatingZone">
+    <div class="floaty">🎈</div>
+    <div class="floaty">❤️</div>
+    <div class="floaty">🎈</div>
+    <div class="floaty">💖</div>
+    <div class="floaty">🎈</div>
+    <div class="floaty">💘</div>
+    <div class="floaty">🎈</div>
+    <div class="floaty">💕</div>
+    <div class="floaty">🎈</div>
+    <div class="floaty">💗</div>
+  </div>
+
+  <script>
+    (function() {
+      // ---- get elements ----
+      const container = document.getElementById('buttonsContainer');
+      const yesBtn = document.getElementById('yesBtn');
+      const noBtn = document.getElementById('noBtn');
+
+      // ---- helper: random integer between min and max (inclusive) ----
+      function randomInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      // ---- move NO button to a random valid position inside container ----
+      function moveNoButtonRandomly() {
+        if (!container || !noBtn) return;
+
+        // get container dimensions
+        const containerRect = container.getBoundingClientRect();
+        const containerWidth = containerRect.width;
+        const containerHeight = containerRect.height;
+
+        // get button dimensions (including border, padding)
+        const btnWidth = noBtn.offsetWidth;
+        const btnHeight = noBtn.offsetHeight;
+
+        // avoid weird edge cases (container too small)
+        if (containerWidth <= btnWidth || containerHeight <= btnHeight) {
+          // fallback: put in a visible spot (center-ish)
+          noBtn.style.left = '50%';
+          noBtn.style.top = '50%';
+          return;
+        }
+
+        // max left/top so the button stays fully inside (since we center with transform, the anchor is the center)
+        // we want the whole button inside: left from 0 to containerWidth - btnWidth (in px)
+        // but we set left/top on the button's center (because of transform: translate(-50%,-50%)).
+        // So center must be between (btnWidth/2) and (containerWidth - btnWidth/2)
+        // simplified: left (of center) must be >= btnWidth/2 and <= containerWidth - btnWidth/2
+        const minLeft = btnWidth / 2;
+        const maxLeft = containerWidth - btnWidth / 2;
+        const minTop = btnHeight / 2;
+        const maxTop = containerHeight - btnHeight / 2;
+
+        // generate random integers within valid range
+        const newLeft = randomInt(Math.ceil(minLeft), Math.floor(maxLeft));
+        const newTop = randomInt(Math.ceil(minTop), Math.floor(maxTop));
+
+        // apply inline styles (px) — keep transform in css
+        noBtn.style.left = newLeft + 'px';
+        noBtn.style.top = newTop + 'px';
+      }
+
+      // ---- initial random placement + on resize ----
+      window.addEventListener('load', function() {
+        moveNoButtonRandomly();
+      });
+
+      let resizeTimer;
+      window.addEventListener('resize', function() {
+        // debounce resize to avoid too many calls
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(function() {
+          moveNoButtonRandomly();
+        }, 80);
+      });
+
+      // ---- make the NO button run away on interaction (mouse or touch) ----
+      function evadeHandler(e) {
+        // Prevent default to avoid any weird tap/scroll behaviour (especially on mobile)
+        e.preventDefault();
+        // Move the button!
+        moveNoButtonRandomly();
+        // Also stop propagation so nothing else interferes
+        e.stopPropagation();
+      }
+
+      // For desktop : mouseover
+      noBtn.addEventListener('mouseover', evadeHandler);
+      // For mobile : touchstart (and also prevent scrolling)
+      noBtn.addEventListener('touchstart', evadeHandler, { passive: false });
+      // additionally, we can move on touchmove? but it's fine, touchstart is enough.
+
+      // ---- But both buttons are CLICKABLE (fulfill "no button is not clickable") ----
+      yesBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+        alert('💞 YAY! 💞\nYou made the best choice! 💋');
+      });
+
+      noBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+        // Even though it's super hard to catch, if someone manages, reward them!
+        alert('😲 Oh! You caught the runaway NO!\nBut ... do you really mean NO? 😜\nClick YES instead! 💘');
+      });
+
+      // ---- extra: avoid context menu on long press (keeps mobile friendly) ----
+      noBtn.addEventListener('contextmenu', function(e) { e.preventDefault(); });
+      yesBtn.addEventListener('contextmenu', function(e) { e.preventDefault(); });
+
+      // ---- make sure the YES button always stays in its relative spot (left:20%, top:60%) even if container size changes.
+      // but our CSS already handles that because YES uses percentages. 
+      // However, on window resize, NO may overlap YES; we don't mind, it's part of the fun.
+
+      // ---- one more safeguard: if container size changes dramatically, ensure NO stays inside ----
+      // (the resize handler already does that)
+
+      // ---- for extra fun: also move NO a bit if it's being hovered by accident on its new position?
+      // but our mouseover on NO already triggers again if mouse lands on it. That's perfect: 
+      // it will run away repeatedly if you chase it.
+
+      // ---- On mobile, the button will move on touchstart before the click is fired, 
+      // making it nearly impossible to click. But it's still clickable (in theory) if you're lightning fast.
+      // we also add a little visual feedback: 
+      noBtn.addEventListener('touchmove', function(e) { e.preventDefault(); }, { passive: false });
+
+      // ---- (optional) re-randomize the floating balloons? Not necessary, they animate via CSS.
+    })();
+  </script>
+
+  <!-- tiny extra inline style to ensure transform on NO is kept (it's already in .btn) -->
+  <style>
+    /* ensure transform is always applied, even after inline left/top */
+    #noBtn {
+      transform: translate(-50%, -50%) !important;
+    }
+    #yesBtn {
+      transform: translate(-50%, -50%) !important;
+    }
+    /* extra balloon colour – some variation in floating items */
+    .floaty:nth-child(2) { content: '❤️'; }
+    .floaty:nth-child(4) { content: '💖'; }
+    .floaty:nth-child(6) { content: '💘'; }
+    .floaty:nth-child(8) { content: '💕'; }
+    .floaty:nth-child(10) { content: '💗'; }
+  </style>
+</body>
+</html>
